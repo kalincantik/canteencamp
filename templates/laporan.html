@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Laporan Penjualan{% endblock %}
+{% block content %}
+<h2>Laporan Penjualan</h2>
+<form class="searchbar" method="get">
+  <label>Dari</label><input type="date" name="dari" value="{{ dari }}">
+  <label>Sampai</label><input type="date" name="sampai" value="{{ sampai }}">
+  <button class="btn primary">Tampilkan</button>
+</form>
+<div class="stats three">
+  <div class="card stat"><span>Total omzet</span><b>{{ ringkasan.omzet|rupiah }}</b></div>
+  <div class="card stat"><span>Jumlah transaksi</span><b>{{ ringkasan.jumlah }}</b></div>
+  <div class="card stat"><span>Rata-rata per transaksi</span><b>{{ ringkasan.rata2|rupiah }}</b></div>
+</div>
+<div class="two-col">
+  <div class="card">
+    <h3>Produk terlaris</h3>
+    {% for r in terlaris %}
+      <div class="bar-row"><span>{{ r.nama }} · {{ r.terjual }} terjual</span>
+        <div class="bar"><i style="width: {{ (r.terjual * 100 / maks)|round(0)|int }}%"></i></div></div>
+    {% else %}<p class="muted">Belum ada penjualan pada periode ini.</p>{% endfor %}
+  </div>
+  <div class="card">
+    <h3>Per metode pembayaran</h3>
+    <table><thead><tr><th>Metode</th><th class="r">Transaksi</th><th class="r">Omzet</th></tr></thead><tbody>
+    {% for m in metode %}<tr><td>{{ m.metode }}</td><td class="r">{{ m.jumlah }}</td><td class="r">{{ m.omzet|rupiah }}</td></tr>
+    {% else %}<tr><td colspan="3" class="empty">-</td></tr>{% endfor %}
+    </tbody></table>
+  </div>
+</div>
+{% endblock %}

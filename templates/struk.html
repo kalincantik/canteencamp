@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Struk {{ t.kode_transaksi }}{% endblock %}
+{% block content %}
+<h2>Struk Pembelian</h2>
+<div class="struk-wrap">
+  <pre class="struk">{{ teks }}</pre>
+  <div class="struk-aksi">
+    <p class="muted small">Tersimpan sebagai file: <code>{{ berkas }}</code></p>
+    <button class="btn primary" onclick="window.print()">Cetak</button>
+    <a class="btn" href="{{ url_for('struk.unduh', kode=t.kode_transaksi) }}">Unduh .txt</a>
+    <a class="btn" href="{{ url_for('penjualan.index') }}">Transaksi baru</a>
+    <a class="btn" href="{{ url_for('riwayat.index') }}">Riwayat</a>
+  </div>
+</div>
+{% endblock %}

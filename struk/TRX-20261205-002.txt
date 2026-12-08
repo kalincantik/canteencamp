@@ -1,0 +1,17 @@
+          CANTEEN CAMP          
+     Struk Pembelian Kantin     
+--------------------------------
+Kode    : TRX-20261205-002
+Tanggal : 2026-12-05 22:47:09
+Kasir   : Udin
+--------------------------------
+Basreng
+  1 x 2.500                2.500
+Air Mineral
+  1 x 5.000                5.000
+--------------------------------
+TOTAL                      7.500
+BAYAR (TUNAI)              7.500
+KEMBALI                        0
+--------------------------------
+          Terima kasih          

@@ -1,0 +1,19 @@
+          CANTEEN CAMP          
+     Struk Pembelian Kantin     
+--------------------------------
+Kode    : TRX-20261205-001
+Tanggal : 2026-12-05 22:39:53
+Kasir   : Administrator
+--------------------------------
+Basreng
+  1 x 2.500                2.500
+Es Teh
+  1 x 4.000                4.000
+Mie Ayam
+  1 x 14.000              14.000
+--------------------------------
+TOTAL                     20.500
+BAYAR (TUNAI)             50.000
+KEMBALI                   29.500
+--------------------------------
+          Terima kasih          

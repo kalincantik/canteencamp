@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h2>Dashboard</h2>
+<div class="stats">
+  <div class="card stat"><span>Penjualan hari ini</span><b>{{ hari_ini.omzet|rupiah }}</b></div>
+  <div class="card stat"><span>Jumlah transaksi</span><b>{{ hari_ini.jumlah }}</b></div>
+  <div class="card stat"><span>Total produk</span><b>{{ total_produk }}</b></div>
+  <div class="card stat"><span>Stok menipis</span><b>{{ jml_menipis }}</b></div>
+</div>
+<div class="two-col">
+  <div class="card">
+    <h3>Transaksi terbaru</h3>
+    <table><thead><tr><th>Kode</th><th>Kasir</th><th class="r">Total</th></tr></thead><tbody>
+    {% for t in terbaru %}
+      <tr><td><a href="{{ url_for('struk.lihat', kode=t.kode_transaksi) }}">{{ t.kode_transaksi }}</a></td>
+          <td>{{ t.kasir.nama_lengkap }}</td><td class="r">{{ t.pembayaran.total|rupiah }}</td></tr>
+    {% else %}<tr><td colspan="3" class="empty">Belum ada transaksi</td></tr>{% endfor %}
+    </tbody></table>
+  </div>
+  <div class="card">
+    <h3>Stok menipis (5 atau kurang)</h3>
+    <table><thead><tr><th>Produk</th><th class="r">Stok</th></tr></thead><tbody>
+    {% for p in menipis %}<tr><td>{{ p.nama_produk }}</td><td class="r"><span class="badge warn">{{ p.stok }}</span></td></tr>
+    {% else %}<tr><td colspan="2" class="empty">Semua stok aman</td></tr>{% endfor %}
+    </tbody></table>
+  </div>
+</div>
+{% endblock %}

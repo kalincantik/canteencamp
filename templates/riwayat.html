@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Riwayat Transaksi{% endblock %}
+{% block content %}
+<h2>Riwayat Transaksi</h2>
+<table>
+  <thead><tr><th>Kode</th><th>Waktu</th><th>Kasir</th><th>Metode</th><th class="r">Total</th><th></th></tr></thead>
+  <tbody>
+  {% for t in data %}
+    <tr><td>{{ t.kode_transaksi }}</td><td>{{ t.tanggal|waktu }}</td><td>{{ t.kasir.nama_lengkap }}</td>
+      <td>{{ t.pembayaran.metode }}</td><td class="r">{{ t.pembayaran.total|rupiah }}</td>
+      <td class="aksi"><a class="btn sm" href="{{ url_for('struk.lihat', kode=t.kode_transaksi) }}">Struk</a></td></tr>
+  {% else %}<tr><td colspan="6" class="empty">Belum ada transaksi</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Login — Canteen Camp{% endblock %}
+{% block body %}
+<main class="login-stage">
+  <div class="blob blob-1" aria-hidden="true"></div>
+  <div class="blob blob-2" aria-hidden="true"></div>
+  <div class="blob blob-3" aria-hidden="true"></div>
+
+  <form class="login-card" method="post">
+    <div class="login-header">
+      <div class="login-logo">
+        <span class="material-symbols-outlined" aria-hidden="true">storefront</span>
+      </div>
+      <h1>Welcome Back!</h1>
+      <p>Masuk ke akun Admin atau Kasir untuk mulai melayani transaksi.</p>
+    </div>
+
+    {% with msgs = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in msgs %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}
+    {% endwith %}
+
+    <div class="login-field">
+      <label for="username">Username</label>
+      <input id="username" name="username" placeholder="Masukkan username" autofocus required>
+    </div>
+
+    <div class="login-field">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" placeholder="Masukkan password" required>
+    </div>
+
+    <button class="btn primary" style="width:100%; padding:12px;">
+      <span class="material-symbols-outlined" aria-hidden="true">login</span>
+      <span>Login</span>
+    </button>
+
+    <div class="login-demo">Demo: admin / admin123 &nbsp;·&nbsp; kasir / kasir123</div>
+  </form>
+</main>
+{% endblock %}

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Canteen Camp - Frontend Contoh</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; background: #f3f4f7; color: #1d2433; }
+    header { background: #1c2541; color: #fff; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; }
+    main { max-width: 980px; margin: 20px auto; padding: 0 16px; }
+    .card { background: #fff; border: 1px solid #e2e5ec; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+    .grid { display: grid; grid-template-columns: 1fr 320px; gap: 16px; }
+    button, input, select { font: inherit; padding: 8px 12px; border-radius: 8px; border: 1px solid #ccd; }
+    button { cursor: pointer; background: #c2410c; color: #fff; border-color: #c2410c; }
+    button.ghost { background: #fff; color: #1d2433; border-color: #ccd; }
+    .produk { display: inline-block; width: 150px; margin: 4px; text-align: left; background: #fff; color: #1d2433; border-color: #ccd; }
+    .pesan { padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; background: #fee2e2; color: #b91c1c; }
+    pre { background: #fafafa; border: 1px dashed #99a; padding: 12px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+<!--
+  FRONTEND CONTOH. Ini hanya contoh kecil supaya terlihat cara memakai API.
+  Ganti seluruh isi folder frontend/ dengan HTML/CSS/JS buatan sendiri, selama tetap memanggil
+  endpoint di docs/API.md (lewat fungsi api() di js/api.js).
+-->
+<header><b>Canteen Camp</b> <span id="siapa"></span></header>
+<main>
+  <div id="pesan" class="pesan hidden"></div>
+
+  <section id="login" class="card hidden">
+    <h2>Masuk</h2>
+    <input id="u" placeholder="username" autocomplete="username"> <input id="p" type="password" placeholder="password" autocomplete="current-password">
+    <button onclick="masuk()">Masuk</button>
+  </section>
+
+  <section id="kasir" class="hidden">
+    <div class="grid">
+      <div class="card">
+        <input id="cari" placeholder="Cari nama / kode produk..." oninput="muatProduk()" style="width:100%;margin-bottom:8px">
+        <div id="daftarProduk"></div>
+      </div>
+      <div class="card">
+        <h3>Keranjang</h3>
+        <div id="keranjang"></div>
+        <p><b>Total: <span id="total">Rp 0</span></b></p>
+        <select id="metode" onchange="aturBayar()"><option value="TUNAI">Tunai</option><option value="QRIS">QRIS</option></select>
+        <input id="bayar" type="number" placeholder="Uang bayar" style="width:100%;margin:8px 0">
+        <button onclick="bayar()" style="width:100%">Bayar dan Cetak Struk</button>
+        <button class="ghost" onclick="cart=[];gambarKeranjang()" style="width:100%;margin-top:6px">Kosongkan</button>
+        <button class="ghost" onclick="keluar()" style="width:100%;margin-top:6px">Keluar</button>
+      </div>
+    </div>
+    <pre id="struk" class="hidden"></pre>
+  </section>
+</main>
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

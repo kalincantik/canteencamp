@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Manajemen Produk{% endblock %}
+{% block content %}
+<h2>Manajemen Produk</h2>
+<form class="card form crud" method="post" action="{{ url_for('produk.simpan') }}">
+  <h3 class="form-title" data-baru="Tambah Produk" data-edit="Edit Produk">Tambah Produk</h3>
+  <input type="hidden" name="id_produk">
+  <label>Kode</label><input name="kode_produk" required placeholder="mis. P006">
+  <label>Nama produk</label><input name="nama_produk" required>
+  <label>Kategori</label>
+  <select name="id_kategori" required>
+    {% for k in kategori %}<option value="{{ k.id_kategori }}">{{ k.nama_kategori }}</option>{% endfor %}
+  </select>
+  <label>Harga (Rp)</label><input name="harga" type="number" min="0" required>
+  <label>Stok awal</label><input name="stok" type="number" min="0" value="0">
+  <small class="hint">Stok awal hanya dipakai untuk produk baru. Ubah stok lewat menu <a href="{{ url_for('stok.index') }}">Manajemen Stok</a> agar tercatat.</small>
+  <div class="actions"><button class="btn primary">Simpan</button><a class="btn js-batal" href="{{ url_for('produk.index') }}">Batal</a></div>
+</form>
+
+<form class="searchbar" method="get">
+  <input name="q" value="{{ q }}" placeholder="Cari nama atau kode produk...">
+  <select name="kategori" onchange="this.form.submit()">
+    <option value="">Semua kategori</option>
+    {% for k in kategori %}<option value="{{ k.id_kategori }}" {{ 'selected' if kat == k.id_kategori }}>{{ k.nama_kategori }}</option>{% endfor %}
+  </select>
+  <button class="btn">Cari</button>
+</form>
+
+<table>
+  <thead><tr><th>Kode</th><th>Nama</th><th>Kategori</th><th class="r">Harga</th><th class="r">Stok</th><th>Aksi</th></tr></thead>
+  <tbody>
+  {% for p in data %}
+    <tr>
+      <td>{{ p.kode_produk }}</td><td>{{ p.nama_produk }}</td><td>{{ p.kategori.nama_kategori }}</td>
+      <td class="r">{{ p.harga|rupiah }}</td>
+      <td class="r"><span class="badge {{ 'warn' if p.stok_menipis else 'ok' }}">{{ p.stok }}</span></td>
+      <td class="aksi">
+        <button type="button" class="btn sm js-edit" data-fill='{{ {"id_produk": p.id_produk, "kode_produk": p.kode_produk, "nama_produk": p.nama_produk, "id_kategori": p.kategori.id_kategori, "harga": p.harga, "stok": p.stok}|tojson }}'>Edit</button>
+        <form method="post" action="{{ url_for('produk.hapus') }}" data-confirm="Hapus produk {{ p.nama_produk }}?">
+          <input type="hidden" name="id_produk" value="{{ p.id_produk }}"><button class="btn sm danger">Hapus</button></form>
+      </td>
+    </tr>
+  {% else %}<tr><td colspan="6" class="empty">Tidak ada produk</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endblock %}

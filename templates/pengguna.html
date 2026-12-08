@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Manajemen Pengguna{% endblock %}
+{% block content %}
+<h2>Manajemen Pengguna</h2>
+<form class="card form crud" method="post" action="{{ url_for('pengguna.simpan') }}" autocomplete="off">
+  <h3 class="form-title" data-baru="+ Tambah Pengguna" data-edit="Edit Pengguna">+ Tambah Pengguna</h3>
+  <input type="hidden" name="id_user">
+  <label>Username</label><input name="username" required>
+  <label>Nama lengkap</label><input name="nama_lengkap" required>
+  <label>Role</label>
+  <select name="role"><option value="KASIR">Kasir</option><option value="ADMIN">Admin</option></select>
+  <label>Password</label><input name="password" type="password" placeholder="(kosongkan jika tidak diganti)">
+  <label>Status</label><label class="check"><input type="checkbox" name="status" value="1" checked> Aktif</label>
+  <div class="actions"><button class="btn primary">Simpan</button><a class="btn js-batal" href="{{ url_for('pengguna.index') }}">Batal</a></div>
+</form>
+<table>
+  <thead><tr><th>Username</th><th>Nama</th><th>Role</th><th>Hak akses</th><th>Status</th><th>Aksi</th></tr></thead>
+  <tbody>
+  {% for u in data %}
+    <tr><td>{{ u.username }}</td><td>{{ u.nama_lengkap }}</td><td>{{ u.role }}</td>
+      <td class="small">{{ u.get_hak_akses() }}</td>
+      <td><span class="badge {{ 'ok' if u.aktif else 'warn' }}">{{ 'Aktif' if u.aktif else 'Nonaktif' }}</span></td>
+      <td class="aksi">
+        <button type="button" class="btn sm js-edit" data-fill='{{ {"id_user": u.id_user, "username": u.username, "nama_lengkap": u.nama_lengkap, "role": u.role, "status": u.status, "password": ""}|tojson }}'>Edit</button>
+        <form method="post" action="{{ url_for('pengguna.hapus') }}" data-confirm="Hapus pengguna {{ u.username }}?">
+          <input type="hidden" name="id_user" value="{{ u.id_user }}"><button class="btn sm danger">Hapus</button></form>
+      </td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

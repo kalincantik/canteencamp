@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Manajemen Kategori{% endblock %}
+{% block content %}
+<h2>Manajemen Kategori</h2>
+<form class="card form crud" method="post" action="{{ url_for('kategori.simpan') }}">
+  <h3 class="form-title" data-baru="Tambah Kategori" data-edit="Edit Kategori">Tambah Kategori</h3>
+  <input type="hidden" name="id_kategori">
+  <label>Nama kategori</label><input name="nama_kategori" required>
+  <div class="actions"><button class="btn primary">Simpan</button><a class="btn js-batal" href="{{ url_for('kategori.index') }}">Batal</a></div>
+</form>
+<table>
+  <thead><tr><th>ID</th><th>Nama kategori</th><th class="r">Jumlah produk</th><th>Aksi</th></tr></thead>
+  <tbody>
+  {% for k in data %}
+    <tr><td>{{ k.id_kategori }}</td><td>{{ k.nama_kategori }}</td><td class="r">{{ jumlah.get(k.id_kategori, 0) }}</td>
+      <td class="aksi">
+        <button type="button" class="btn sm js-edit" data-fill='{{ {"id_kategori": k.id_kategori, "nama_kategori": k.nama_kategori}|tojson }}'>Edit</button>
+        <form method="post" action="{{ url_for('kategori.hapus') }}" data-confirm="Hapus kategori {{ k.nama_kategori }}?">
+          <input type="hidden" name="id_kategori" value="{{ k.id_kategori }}"><button class="btn sm danger">Hapus</button></form>
+      </td></tr>
+  {% else %}<tr><td colspan="4" class="empty">Belum ada kategori</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endblock %}

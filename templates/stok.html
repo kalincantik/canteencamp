@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Manajemen Stok{% endblock %}
+{% block content %}
+<h2>Manajemen Stok</h2>
+<form class="card form" method="post" action="{{ url_for('stok.ubah') }}">
+  <h3>Ubah stok</h3>
+  <label>Produk</label>
+  <select name="id_produk" required>
+    {% for p in produk %}<option value="{{ p.id_produk }}" {{ 'selected' if filter_produk == p.id_produk }}>{{ p.kode_produk }} - {{ p.nama_produk }} (stok {{ p.stok }})</option>{% endfor %}
+  </select>
+  <label>Jenis</label>
+  <select name="jenis" id="jenis-stok">
+    <option value="MASUK">MASUK - tambah stok</option>
+    <option value="PENYESUAIAN">PENYESUAIAN - set sesuai hitung fisik</option>
+  </select>
+  <label id="label-jumlah">Jumlah masuk</label><input name="jumlah" type="number" min="0" required>
+  <label>Keterangan</label><input name="keterangan" placeholder="mis. Belanja pasar / stok opname">
+  <div class="actions"><button class="btn primary">Simpan perubahan</button></div>
+  <small class="hint">Stok KELUAR tercatat otomatis saat terjadi penjualan.</small>
+</form>
+
+<form class="searchbar" method="get">
+  <select name="produk" onchange="this.form.submit()">
+    <option value="">Riwayat semua produk</option>
+    {% for p in produk %}<option value="{{ p.id_produk }}" {{ 'selected' if filter_produk == p.id_produk }}>{{ p.nama_produk }}</option>{% endfor %}
+  </select>
+</form>
+<table>
+  <thead><tr><th>Waktu</th><th>Produk</th><th>Jenis</th><th class="r">Jumlah</th><th class="r">Sebelum</th><th class="r">Sesudah</th><th>Oleh</th><th>Keterangan</th></tr></thead>
+  <tbody>
+  {% for h in riwayat %}
+    <tr><td>{{ h.tanggal|waktu }}</td><td>{{ h.produk.nama_produk }}</td>
+      <td><span class="badge {{ {'MASUK':'ok','KELUAR':'warn','PENYESUAIAN':'info'}[h.jenis] }}">{{ h.jenis }}</span></td>
+      <td class="r">{{ h.jumlah }}</td><td class="r">{{ h.stok_sebelum }}</td><td class="r">{{ h.stok_sesudah }}</td>
+      <td>{{ h.user.nama_lengkap }}</td><td>{{ h.keterangan or '' }}</td></tr>
+  {% else %}<tr><td colspan="8" class="empty">Belum ada riwayat stok</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endblock %}

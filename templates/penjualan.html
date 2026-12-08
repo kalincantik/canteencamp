@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% block title %}Transaksi Penjualan — Canteen Camp{% endblock %}
+{% block content %}
+<h2>Transaksi Penjualan</h2>
+<div class="pos">
+  <!-- Katalog Menu -->
+  <section>
+    <form class="searchbar" method="get">
+      <input name="q" value="{{ q }}" placeholder="Cari produk (nama atau kode)..." autofocus>
+      <button class="btn primary">
+        <span class="material-symbols-outlined" aria-hidden="true">search</span>
+        <span>Cari</span>
+      </button>
+    </form>
+
+    <!-- Filter Kategori -->
+    <div class="cat-pills" id="cat-pills">
+      <button type="button" class="cat-pill active" data-cat="Semua">Semua</button>
+      {% set seen = [] %}
+      {% for p in produk %}
+        {% set cname = p.kategori.nama_kategori if p.kategori and p.kategori.nama_kategori else 'Lainnya' %}
+        {% if cname not in seen %}
+          {% set _ = seen.append(cname) %}
+          <button type="button" class="cat-pill" data-cat="{{ cname }}">{{ cname }}</button>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    <!-- Grid Kartu Produk -->
+    <div class="grid" id="product-grid">
+      {% for p in produk %}
+      {% set cname = p.kategori.nama_kategori if p.kategori and p.kategori.nama_kategori else 'Menu' %}
+      <form method="post" action="{{ url_for('penjualan.tambah') }}" class="product-item" data-cat="{{ cname }}">
+        <input type="hidden" name="id_produk" value="{{ p.id_produk }}">
+        <input type="hidden" name="q" value="{{ q }}">
+        <article class="pcard-modern">
+          <div class="pcard-thumb">
+            <img class="prod-img"
+                 src="{{ url_for('static', filename='images/' + p.kode_produk + '.jpg') }}"
+                 data-png="{{ url_for('static', filename='images/' + p.kode_produk + '.png') }}"
+                 data-code="{{ p.kode_produk }}"
+                 alt="{{ p.nama_produk }}">
+            <span class="pcard-stock {{ 'low' if p.stok <= 5 }}">Stok: {{ p.stok }}</span>
+          </div>
+          <div class="pcard-body">
+            <div>
+              <h4 class="pcard-name">{{ p.nama_produk }}</h4>
+              <p class="pcard-cat">{{ cname }} · {{ p.kode_produk }}</p>
+            </div>
+            <div class="pcard-foot">
+              <span class="pcard-price">{{ p.harga|rupiah }}</span>
+              <button type="submit" class="pcard-add" {% if not p.stok %}disabled{% endif %}>
+                <span class="material-symbols-outlined" style="font-size:16px;" aria-hidden="true">add</span>
+                <span>Tambah</span>
+              </button>
+            </div>
+          </div>
+        </article>
+      </form>
+      {% else %}
+        <p class="muted">Produk tidak ditemukan.</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Keranjang Pesanan -->
+  <aside class="card cart">
+    <div class="cart-head">
+      <h3>
+        <span class="material-symbols-outlined" style="color:var(--primary);" aria-hidden="true">shopping_basket</span>
+        <span>Keranjang Pesanan</span>
+      </h3>
+    </div>
+
+    {% if keranjang.kosong() %}
+      <p class="muted" style="text-align:center; padding:24px 0;">Keranjang masih kosong. Pilih menu di sebelah kiri.</p>
+    {% else %}
+      <ul class="items">
+      {% for d in keranjang.items %}
+        <li>
+          <div>
+            <b>{{ d.produk.nama_produk }}</b>
+            <small>{{ d.harga_satuan|rupiah }}</small>
+          </div>
+          <div class="qty">
+            <form method="post" action="{{ url_for('penjualan.ubah_jumlah') }}">
+              <input type="hidden" name="index" value="{{ loop.index0 }}">
+              <input type="hidden" name="delta" value="-1">
+              <button class="btn sm">−</button>
+            </form>
+            <span><b>{{ d.jumlah }}</b></span>
+            <form method="post" action="{{ url_for('penjualan.ubah_jumlah') }}">
+              <input type="hidden" name="index" value="{{ loop.index0 }}">
+              <input type="hidden" name="delta" value="1">
+              <button class="btn sm">+</button>
+            </form>
+          </div>
+          <div class="sub">
+            {{ d.hitung_subtotal()|rupiah }}
+            <form method="post" action="{{ url_for('penjualan.hapus_item') }}">
+              <input type="hidden" name="index" value="{{ loop.index0 }}">
+              <button class="x" title="Hapus">×</button>
+            </form>
+          </div>
+        </li>
+      {% endfor %}
+      </ul>
+    {% endif %}
+
+    <div class="total">
+      <span>Total Tagihan</span>
+      <b id="total" data-total="{{ total }}">{{ total|rupiah }}</b>
+    </div>
+
+    <form method="post" action="{{ url_for('penjualan.bayar') }}" id="form-bayar">
+      <label for="metode">Metode Pembayaran</label>
+      <select name="metode" id="metode">
+        {% for kode, label in metode %}<option value="{{ kode }}">{{ label }}</option>{% endfor %}
+      </select>
+
+      <div id="grup-bayar">
+        <label for="bayar">Bayar (Rp)</label>
+        <input name="bayar" id="bayar" type="number" min="0" inputmode="numeric" placeholder="Masukkan nominal bayar">
+        <button type="button" class="btn sm" id="uang-pas">Uang Pas</button>
+      </div>
+
+      <p class="note" id="info-nontunai" hidden>Pembayaran QRIS otomatis dibayar pas sesuai total.</p>
+
+      <div class="total kembali">
+        <span>Kembalian</span>
+        <b id="kembalian">Rp 0</b>
+      </div>
+
+      <div class="actions">
+        <button class="btn danger-soft" formaction="{{ url_for('penjualan.kosongkan') }}" formnovalidate>Kosongkan</button>
+        <button class="btn primary" id="btn-bayar" {% if keranjang.kosong() %}disabled{% endif %}>
+          <span class="material-symbols-outlined" aria-hidden="true">print</span>
+          <span>Bayar &amp; Cetak</span>
+        </button>
+      </div>
+    </form>
+  </aside>
+</div>
+
+<script>
+  // Filter kategori
+  document.querySelectorAll('#cat-pills .cat-pill').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var cat = btn.dataset.cat;
+      document.querySelectorAll('#cat-pills .cat-pill').forEach(function (b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      document.querySelectorAll('#product-grid .product-item').forEach(function (card) {
+        card.style.display = (cat === 'Semua' || card.dataset.cat === cat) ? 'flex' : 'none';
+      });
+    });
+  });
+
+  // Fallback gambar: coba .jpg -> .png -> placeholder kode produk
+  document.querySelectorAll('img.prod-img').forEach(function (img) {
+    img.addEventListener('error', function () {
+      if (!img.dataset.triedPng) {
+        img.dataset.triedPng = '1';
+        img.src = img.dataset.png;
+      } else {
+        var code = img.dataset.code || 'MENU';
+        img.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='160' fill='%23F7F0DD'%3E%3Crect width='100%25' height='100%25'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%23386641' font-family='sans-serif' font-weight='bold' font-size='15'%3E" + encodeURIComponent(code) + "%3C/text%3E%3C/svg%3E";
+      }
+    });
+  });
+</script>
+{% endblock %}
